@@ -1,10 +1,28 @@
-import { Shield, Users, MessageSquare, History } from "lucide-react"
+"use client"
+
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { Shield, Users, MessageSquare, History, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { EmergencyButton } from "@/components/emergency-button"
 import Link from "next/link"
 
 export default function HomePage() {
+  const [userPhone, setUserPhone] = useState("")
+  const router = useRouter()
+
+  useEffect(() => {
+    const phone = localStorage.getItem("userPhone")
+    setUserPhone(phone || "")
+  }, [])
+
+  const handleLogout = () => {
+    localStorage.removeItem("authToken")
+    localStorage.removeItem("userPhone")
+    router.push("/auth/login")
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -15,7 +33,18 @@ export default function HomePage() {
               <Shield className="h-8 w-8 text-primary" />
               <h1 className="text-2xl font-bold text-foreground">SecureAlert</h1>
             </div>
-            <p className="text-sm text-muted-foreground hidden sm:block">Emergency Contact Notifier</p>
+            <div className="flex items-center gap-4">
+              <p className="text-sm text-muted-foreground hidden sm:block">{userPhone}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                className="flex items-center gap-2 bg-transparent"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </header>
